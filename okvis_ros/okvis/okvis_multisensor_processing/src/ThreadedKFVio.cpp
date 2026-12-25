@@ -1009,42 +1009,32 @@ void ThreadedKFVio::matchingLoop() {
             continue; // Check next measurement
           }
 
-          // Case 2: If measurement is in window -> CHECK time threshold
-          if (iter->timeStamp > lastFrameTime && iter->timeStamp <= currentFrameTime){
-            // Calculate time difference from current frame
-            double time_diff = std::abs((currentFrameTime - iter->timeStamp).toSec());
-            
-            LOG(INFO) << std::fixed << std::setprecision(4)
-              << "Found DVL @ " << iter->timeStamp.toSec() << " s"
-              << " | Time diff from frame: " << time_diff << " s"
-              << " | Threshold: " << parameters_.dvl.time_threshold << " s";
-
-            // Check if within time threshold
-            if (time_diff <= parameters_.dvl.time_threshold) {
-              okvis::DVLMeasurement dvl_measurement = *iter;
-
-              // Add to dvlData deque
-              dvlData.push_back(dvl_measurement);
-
-              LOG(INFO) << std::fixed << std::setprecision(3)
-                << "✓ DVL ACCEPTED - Velocity: " << dvl_measurement.measurement.velocity.transpose() << " m/s";
-            } else {
-              LOG(WARNING) << std::fixed << std::setprecision(4)
-                << "✗ DVL DROPPED - Time diff (" << time_diff << " s) exceeds threshold (" 
-                << parameters_.dvl.time_threshold << " s)";
-            }
-            
-            break;
+          // Case 2: If measurement is in window -> remember it and keep scanning.
+          // The buffer is time-ordered, so the last one in the window is the
+          // nearest to the frame, where the residual is evaluated.
+          if (iter->timeStamp <= currentFrameTime) {
+            dvlData.assign(1, *iter);
+            ++iter;
+            continue;
           }
           // Case 3 : If measurement is in future -> STOP
-          if (iter->timeStamp > currentFrameTime){
-            LOG(INFO) << std::fixed << std::setprecision(3)
-              << "DVL measurement @ " << iter->timeStamp.toSec() 
-              << " is in future. Stop searching.";
-            break;
-          }
-          ++iter;
+          break;
         } // while
+
+        // The time threshold applies to the nearest measurement only.
+        if (!dvlData.empty()) {
+          const double time_diff = (currentFrameTime - dvlData.front().timeStamp).toSec();
+          if (time_diff > parameters_.dvl.time_threshold) {
+            LOG_EVERY_N(WARNING, 100) << std::fixed << std::setprecision(4)
+              << "DVL dropped: nearest measurement is " << time_diff << " s from the frame, threshold is "
+              << parameters_.dvl.time_threshold << " s (" << google::COUNTER << " dropped so far)";
+            dvlData.clear();
+          } else {
+            VLOG(2) << std::fixed << std::setprecision(4)
+              << "DVL accepted: velocity " << dvlData.front().measurement.velocity.transpose() << " m/s"
+              << ", " << time_diff << " s from the frame";
+          }
+        }
       }
     }
 
