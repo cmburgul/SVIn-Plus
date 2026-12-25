@@ -11,7 +11,6 @@ find_package(ament_cmake REQUIRED)
 find_package(ament_index_cpp REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(rosidl_default_generators REQUIRED)
-find_package(pcl_ros REQUIRED)
 find_package(cv_bridge REQUIRED)
 find_package(sensor_msgs REQUIRED)
 find_package(geometry_msgs REQUIRED)
@@ -60,7 +59,6 @@ add_definitions(-fPIC -march=native -O3 -Wextra -Winit-self -Woverloaded-virtual
 list(APPEND ament_libraries
         rclcpp
         rosidl_default_generators
-        pcl_ros
         cv_bridge
         sensor_msgs
         geometry_msgs
