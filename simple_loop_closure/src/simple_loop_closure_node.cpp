@@ -259,6 +259,11 @@ void SimpleLoopClosureNode::pointCloudAndOdometryCallback(
 
   publishPoseGraphOptimizedOdometry(*affine_curr, *odom_msg);
 
+  // Never keep an empty cloud as a keyframe: pcl::transformPointCloud divides by
+  // the cloud width, so it would kill the node with SIGFPE.
+  if (cloud_curr->empty())
+    return;
+
   if (!keyframes_odom_.empty())
   {
     MtxLockGuard guard(mtx_buf_);
