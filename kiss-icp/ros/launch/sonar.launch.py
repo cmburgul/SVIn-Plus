@@ -12,15 +12,8 @@ Usage:
   # With SVIn loose coupling:
   ros2 launch kiss_icp sonar.launch.py use_external_odom:=true
 
-Set the bag file and generated graph path:
-    
-    bagfile = LaunchConfiguration("bagfile",
-        default="add bag file path here")
-    
-    parameters=[{
-        "use_sim_time": use_sim_time,
-        "save_directory": "add bag file path here",
-    }],
+Pass bagfile:=/path/to/bag to play a bag, and save_directory:=/path/ to choose
+where the map and trajectory are written (default ~/kiss_icp_results/).
 """
 
 import os
@@ -29,7 +22,7 @@ from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, ExecuteProcess, TimerAction
 from launch.conditions import IfCondition
-from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
+from launch.substitutions import LaunchConfiguration, PathJoinSubstitution, PythonExpression
 from launch_ros.actions import Node
 from launch_ros.substitutions import FindPackageShare
 
@@ -51,23 +44,25 @@ def generate_launch_description():
     visualize = LaunchConfiguration("visualize", default="true")
     use_loop_closure = LaunchConfiguration("use_loop_closure", default="true")
     bagfile = LaunchConfiguration("bagfile",
-        default="/home/xiaoming-zhao/Desktop/synchronized_merge_bag_01-25__15_23_w_sonar_0.db3")
+        default="")
     rate = LaunchConfiguration("rate", default="1.0")
     config_file = LaunchConfiguration("config_file", default=kiss_icp_config)
 
     # LOOSE COUPLING parameters
     use_external_odom = LaunchConfiguration("use_external_odom", default="false")
-    external_odom_topic = LaunchConfiguration("external_odom_topic", default="/okvis/odometry")
+    external_odom_topic = LaunchConfiguration("external_odom_topic", default="/okvis_odometry")
 
     return LaunchDescription([
         DeclareLaunchArgument("bagfile", default_value=bagfile),
         DeclareLaunchArgument("rate", default_value="1.0"),
+        DeclareLaunchArgument("save_directory",
+                              default_value=os.path.expanduser("~/kiss_icp_results/")),
         DeclareLaunchArgument("visualize", default_value="true"),
         DeclareLaunchArgument("use_loop_closure", default_value="true"),
         DeclareLaunchArgument("config_file", default_value=kiss_icp_config),
         DeclareLaunchArgument("use_external_odom", default_value="false",
                               description="Use SVIn VIO as initial guess for ICP"),
-        DeclareLaunchArgument("external_odom_topic", default_value="/okvis/odometry",
+        DeclareLaunchArgument("external_odom_topic", default_value="/okvis_odometry",
                               description="External odometry topic from SVIn"),
 
         # ---- KISS-ICP Odometry ----
@@ -137,7 +132,7 @@ def generate_launch_description():
             output="screen",
             parameters=[{
                 "use_sim_time": use_sim_time,
-                "save_directory": "/home/xiaoming-zhao/Desktop/kiss_icp_results/",
+                "save_directory": LaunchConfiguration("save_directory"),
             }],
         ),
 
@@ -156,6 +151,7 @@ def generate_launch_description():
         # ---- Bag Playback ----
         TimerAction(
             period=2.0,
+            condition=IfCondition(PythonExpression(["'", bagfile, "' != ''"])),
             actions=[
                 ExecuteProcess(
                     cmd=[

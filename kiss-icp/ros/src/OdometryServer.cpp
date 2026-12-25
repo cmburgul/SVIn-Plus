@@ -99,7 +99,7 @@ OdometryServer::OdometryServer(const rclcpp::NodeOptions &options)
     // subscribe to external VIO odometry 
     if (use_external_odom_) {
         std::string external_odom_topic =
-            declare_parameter<std::string>("external_odom_topic", "/okvis/odometry");
+            declare_parameter<std::string>("external_odom_topic", "/okvis_odometry");
         RCLCPP_INFO(this->get_logger(),
                     "\tExternal odometry topic: %s", external_odom_topic.c_str());
 

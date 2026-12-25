@@ -36,7 +36,7 @@ class MapSaverNode : public rclcpp::Node {
 public:
     MapSaverNode() : Node("map_saver_node") {
         save_directory_ = this->declare_parameter<std::string>(
-            "save_directory", "/home/xiaoming-zhao/Desktop/kiss_icp_results/");
+            "save_directory", "kiss_icp_results/");
         global_voxel_size_ = this->declare_parameter<double>(
             "global_voxel_size", 0.05);  // 5cm voxel — keeps one point per voxel
 
