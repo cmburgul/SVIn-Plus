@@ -42,7 +42,7 @@ def generate_launch_description():
 
     use_sim_time = LaunchConfiguration("use_sim_time", default="true")
     visualize = LaunchConfiguration("visualize", default="true")
-    use_loop_closure = LaunchConfiguration("use_loop_closure", default="true")
+    use_loop_closure = LaunchConfiguration("use_loop_closure", default="false")
     bagfile = LaunchConfiguration("bagfile",
         default="")
     rate = LaunchConfiguration("rate", default="1.0")
@@ -58,7 +58,7 @@ def generate_launch_description():
         DeclareLaunchArgument("save_directory",
                               default_value=os.path.expanduser("~/kiss_icp_results/")),
         DeclareLaunchArgument("visualize", default_value="true"),
-        DeclareLaunchArgument("use_loop_closure", default_value="true"),
+        DeclareLaunchArgument("use_loop_closure", default_value="false"),
         DeclareLaunchArgument("config_file", default_value=kiss_icp_config),
         DeclareLaunchArgument("use_external_odom", default_value="false",
                               description="Use SVIn VIO as initial guess for ICP"),

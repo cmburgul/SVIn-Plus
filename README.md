@@ -36,7 +36,8 @@ ros2 launch okvis_ros svin_aqua2_A6_kissicp.launch.py bagfile:=/path/to/bag
 ```
 
 Other arguments: `visualize`, `use_loop_closure`, `rate`, `save_directory`, `okvis_config`. The SVIn config must set
-`trackedBodyFrame: S` for this launch file. Set `GLOG_v=2` to see per-measurement logs.
+`trackedBodyFrame: S` for this launch file. Loop closures are off by default: pass
+`use_loop_closure:=true` for the sonar one, and set `loop_closure_params.enable: 1` in the config for the visual one. Set `GLOG_v=2` to see per-measurement logs.
 
 ToDo
 
