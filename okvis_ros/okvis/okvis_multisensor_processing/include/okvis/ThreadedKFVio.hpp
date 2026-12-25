@@ -451,6 +451,7 @@ class ThreadedKFVio : public VioInterface {
   okvis::DepthMeasurementDeque depthMeasurements_;  /// @Sharmin
   okvis::DVLMeasurementDeque dvlMeasurements_;  /// @CMB
   okvis::ThreeDSonarOdomMeasurementDeque threeDsonarMeasurements_;  ///< @CMB
+  size_t numSkippedThreeDSonarMeasurements_ = 0;  ///< Out-of-order 3D sonar odometry measurements dropped so far.
 
   /// \brief The Position measurements.
   /// \warning Lock with positionMeasurements_mutex_.

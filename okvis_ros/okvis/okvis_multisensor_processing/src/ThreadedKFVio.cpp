@@ -1330,10 +1330,13 @@ void ThreadedKFVio::threeDSonarOdomConsumerLoop() {
     if (threeDsonarMeasurementsReceived_.PopBlocking(&data) == false) return;
     {
       std::lock_guard<std::mutex> lock(threeDsonarOdomMeasurements_mutex_);
-      if (!threeDsonarMeasurements_.empty()) {
-        OKVIS_ASSERT_TRUE(Exception,
-                          threeDsonarMeasurements_.back().timeStamp < data.timeStamp,
-                          "3D Sonar Odom measurement from the past received");
+      // Skip duplicated or late measurements instead of aborting the estimator.
+      if (!threeDsonarMeasurements_.empty() && !(threeDsonarMeasurements_.back().timeStamp < data.timeStamp)) {
+        ++numSkippedThreeDSonarMeasurements_;
+        LOG_EVERY_N(WARNING, 100) << "Skipping out-of-order 3D Sonar Odom measurement (t=" << data.timeStamp
+                                  << " <= last t=" << threeDsonarMeasurements_.back().timeStamp << "), "
+                                  << numSkippedThreeDSonarMeasurements_ << " skipped so far.";
+        continue;
       }
       threeDsonarMeasurements_.push_back(data);
     }
