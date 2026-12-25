@@ -453,7 +453,7 @@ void VioParametersReader::readConfigFile(const std::string& filename) {
     LOG(INFO) << "3D sonar odometry with transformation T_SL=\n" << ss.str();
 
     // Read sigma_position
-    cv::FileNode sigma_position_node = file["sonar3d_params"]["sigma_position"];
+    cv::FileNode sigma_position_node = file["3dS_params"]["sigma_position"];
     if (!sigma_position_node.empty()) {
       vioParameters_.threeDsonarOdom.sigma_position = static_cast<double>(sigma_position_node);
       LOG(INFO) << "3D Sonar sigma_position: " << std::setprecision(6) << std::fixed
@@ -463,7 +463,7 @@ void VioParametersReader::readConfigFile(const std::string& filename) {
       LOG(WARNING) << "3D Sonar sigma_position not found in config, using default: 0.01 m";
     }
     // Read sigma_orientation
-    cv::FileNode sigma_orientation_node = file["sonar3d_params"]["sigma_orientation"];
+    cv::FileNode sigma_orientation_node = file["3dS_params"]["sigma_orientation"];
     if (!sigma_orientation_node.empty()) {
       vioParameters_.threeDsonarOdom.sigma_orientation = static_cast<double>(sigma_orientation_node);
       LOG(INFO) << "3D Sonar sigma_orientation: " << std::setprecision(6) << std::fixed
