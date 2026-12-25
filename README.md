@@ -1,13 +1,15 @@
-<<<<<<< HEAD
 # SVIn-Plus
-=======
+
 SVIN+ is a tightly coupled Sonar-Visual-Inertial-Pressure-DVL and loosely coupled 3D Sonar formulation of Simultaneous Localization and Mapping (SLAM)
-algorithm for real-time underwater navigation. The package contains two modules:
+algorithm for real-time underwater navigation. The package contains four modules:
 
 1. okvis_ros: Adaption of OKVIS (<https://github.com/ethz-asl/okvis_ros>) to fuse Pressure, DVL information in the tightly
    coupled formulation and 3D Sonar pose in a loosely coupled manner.
 2. pose_graph:  Loop-closing module to enable real-time loop detection and pose-graph optimization based on the
    bag-of-binary-words library DBoW2.
+3. kiss-icp: Fork of [KISS-ICP](https://github.com/PRBonn/kiss-icp) 1.2.3 (MIT) that computes 3D sonar odometry and can
+   use SVIn odometry as its initial guess.
+4. simple_loop_closure: ICP-based loop closure on the sonar point clouds (BSD, needs GTSAM).
 
 ### Setup Instructions ###
 
@@ -26,6 +28,15 @@ The setup instructions are tested on Ubuntu 24.04 with ROS Jazzy.
 Please follow [installation page](install.md) for detailed instructions on building SVIN.
 
 ### Running the project ###
+
+SVIn with KISS-ICP sonar odometry on Aqua A6:
+
+```bash
+ros2 launch okvis_ros svin_aqua2_A6_kissicp.launch.py bagfile:=/path/to/bag
+```
+
+Other arguments: `visualize`, `use_loop_closure`, `rate`, `save_directory`, `okvis_config`. The SVIn config must set
+`trackedBodyFrame: S` for this launch file. Set `GLOG_v=2` to see per-measurement logs.
 
 ToDo
 
