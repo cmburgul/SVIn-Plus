@@ -174,10 +174,9 @@ is3DSonarOdomUsed: true
          -0.107351779587803, -0.9887690131967909, 0.10397804242269817, -0.03917493072793546,
           0.12566938655526477, -0.11723843467452487, -0.9851204775064965, 0.21029060140820321,
           0.000, 0.000, 0.000,  1.000]
-    # 0.01 m / 0.001 rad are the values earlier runs actually used (the configured
-    # ones were never read). Retune.
-    sigma_position: 0.01 # 3D Sonar relative pose measurement noise standard deviation [m]
-    sigma_orientation: 0.001 # 3D Sonar relative orientation noise standard deviation [rad]. No effect while the orientation residual is disabled.
+    # Same sonar noise as the SVIn+_KissICP runs.
+    sigma_position: 0.1 # 3D Sonar relative pose measurement noise standard deviation [m]
+    sigma_orientation: 0.01 # 3D Sonar relative orientation noise standard deviation [rad]. No effect while the orientation residual is disabled.
     max_speed: 2.0 # Drop sonar relative poses implying more than this speed [m/s]. <= 0 disables the gate.
 
 isRelocalization: true
