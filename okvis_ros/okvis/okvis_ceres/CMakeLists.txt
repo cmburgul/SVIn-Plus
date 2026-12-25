@@ -66,6 +66,7 @@ if(BUILD_TESTS)
     test/TestMap.cpp
     test/TestMarginalization.cpp
     test/TestJacobians.cpp
+    test/TestSensorJacobians.cpp
   )
   target_link_libraries(${PROJECT_TEST_NAME} 
     ${PROJECT_NAME} 

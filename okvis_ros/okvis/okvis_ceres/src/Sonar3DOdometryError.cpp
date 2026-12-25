@@ -147,34 +147,42 @@ bool Sonar3DOdometryError::EvaluateWithMinimalJacobians(double const* const* par
   // --- Jacobians ---
   if (jacobians != NULL) {
   
-    // Jacobian w.r.t. T_WS_0 — ZERO (not optimizing old state)
-    if (jacobians[0] != NULL) {
-      Eigen::Map<Eigen::Matrix<double, 6, 7, Eigen::RowMajor>> J0(jacobians[0]);
-      J0.setZero();
-    }
+    // Position-only Jacobians. The residual's position part is
+    //   t_err = C_A * (t_1 + C_1 * t_SL - t_0) + const
+    //   with C_A = (T_meas^{-1} * T_LS * T_WS_0^{-1}).C()
+    // PoseManifold uses a LEFT perturbation: C <- Exp(dphi) * C, t <- t + dt, which gives
+    //   d t_err / d t_0   = -C_A
+    //   d t_err / d phi_0 =  C_A * [t_1 - t_0 + C_1 * t_SL]x
+    //   d t_err / d t_1   =  C_A
+    //   d t_err / d phi_1 = -C_A * [C_1 * t_SL]x
+    // Checked against central differences in test/TestSensorJacobians.cpp.
+    const Eigen::Matrix3d C_A = (T_meas.inverse() * T_LS * T_WS_0.inverse()).C();
+    const Eigen::Matrix3d sqrtInfoPos = _squareRootInformation.topLeftCorner<3, 3>();
+    const Eigen::Vector3d leverArm_W = C_WS_1 * t_SL;
+
+    // Jacobian w.r.t. T_WS_0 (old/reference state)
+    Eigen::Matrix<double, 6, 6> J0_minimal;
+    J0_minimal.setZero();
+    J0_minimal.topLeftCorner<3, 3>() = -sqrtInfoPos * C_A;
+    J0_minimal.topRightCorner<3, 3>() =
+        sqrtInfoPos * C_A * okvis::kinematics::crossMx(t_WS_1 - t_WS_0 + leverArm_W);
+
     if (jacobiansMinimal != NULL && jacobiansMinimal[0] != NULL) {
       Eigen::Map<Eigen::Matrix<double, 6, 6, Eigen::RowMajor>> J0min(jacobiansMinimal[0]);
-      J0min.setZero();
+      J0min = J0_minimal;
+    }
+    if (jacobians[0] != NULL) {
+      Eigen::Matrix<double, 6, 7, Eigen::RowMajor> J_lift;
+      PoseManifold::liftJacobian(parameters[0], J_lift.data());
+      Eigen::Map<Eigen::Matrix<double, 6, 7, Eigen::RowMajor>> J0(jacobians[0]);
+      J0 = J0_minimal * J_lift;
     }
 
-    // T_WS_1: position-only Jacobian
-    // t_err = C_A * (C_1 * t_SL + t_1) + t_A
-    // where C_A = (T_meas^{-1} * T_LS * T_WS_0^{-1}).C()
-    //
-    // ∂t_err/∂δt₁ = C_A              (3x3)
-    // ∂t_err/∂δφ₁ = -C_A * [C_1 * t_SL]×  (3x3)  (left-multiply perturbation) (wrong)
-    // ∂t_err/∂δφ₁ = -C_A * C_1 *[t_SL]×  (3x3)  (left-multiply perturbation)
-
-    Eigen::Matrix3d C_A = (T_meas.inverse() * T_LS * T_WS_0.inverse()).C();
-
+    // Jacobian w.r.t. T_WS_1 (new/current state)
     Eigen::Matrix<double, 6, 6> J1_minimal;
     J1_minimal.setZero();
-    // Position Jacobian w.r.t. T_WS_1
-    // ∂t_err/∂δt₁ = C_A                          (3x3)
-    // ∂t_err/∂δφ₁ = -C_A * C_WS_1 * [t_SL]×     (3x3)
-    J1_minimal.topLeftCorner<3, 3>()  = _squareRootInformation.topLeftCorner<3, 3>() * C_A;
-    J1_minimal.topRightCorner<3, 3>() = -_squareRootInformation.topLeftCorner<3, 3>() * C_A * C_WS_1
-                                         * okvis::kinematics::crossMx(t_SL);
+    J1_minimal.topLeftCorner<3, 3>() = sqrtInfoPos * C_A;
+    J1_minimal.topRightCorner<3, 3>() = -sqrtInfoPos * C_A * okvis::kinematics::crossMx(leverArm_W);
 
     // Uncomment error.tail<3>() = 2.0 * q_err.vec();                                      
     // Orientation Jacobian w.r.t. T_WS_1
