@@ -89,8 +89,9 @@ DvlError::DvlError(const Eigen::Vector3d& velocity_m,
 
 void DvlError::setInformation(const Eigen::Vector3d& covariance_diag) {
 
-  // Diagonal covariance matrix from per-axis variances [σ_x², σ_y², σ_z²]
-  covariance_ = covariance_diag.asDiagonal();
+  // Diagonal covariance matrix from per-axis variances [σ_x², σ_y², σ_z²],
+  // floored at (1 mm/s)² so that a zero covariance cannot give infinite weight.
+  covariance_ = covariance_diag.cwiseMax(1e-6).asDiagonal();
 
   // Information matrix = inverse of covariance
   information_ = covariance_.inverse();  // diag(1/σ_x², 1/σ_y², 1/σ_z²)

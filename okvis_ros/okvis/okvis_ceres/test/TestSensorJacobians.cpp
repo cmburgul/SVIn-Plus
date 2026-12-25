@@ -185,3 +185,12 @@ TEST(okvisTestSuite, DvlErrorJacobians) {
     checkDvl(T_WS, speedAndBias, T_SV, velocity, gyro, false);
   }
 }
+
+TEST(okvisTestSuite, DvlErrorFloorsZeroCovariance) {
+  const DvlError error(Eigen::Vector3d(0.1, 0.2, 0.3), Eigen::Vector3d(0.0, 1e-9, 0.04), Transformation(),
+                       Eigen::Vector3d::Zero());
+  EXPECT_DOUBLE_EQ(1e-6, error.covariance()(0, 0));
+  EXPECT_DOUBLE_EQ(1e-6, error.covariance()(1, 1));
+  EXPECT_DOUBLE_EQ(0.04, error.covariance()(2, 2));
+  EXPECT_TRUE(error.information().allFinite());
+}
