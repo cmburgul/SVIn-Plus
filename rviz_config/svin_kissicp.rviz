@@ -1,0 +1,119 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+Visualization Manager:
+  Class: ""
+  Displays:
+    - Class: rviz_default_plugins/Grid
+      Name: Grid
+      Enabled: true
+      Cell Size: 1
+      Plane Cell Count: 100
+      Value: true
+    - Class: rviz_default_plugins/Path
+      Name: SVIn+ path
+      Enabled: true
+      Topic:
+        Value: /svin/full_path
+        Depth: 5
+        Reliability Policy: Reliable
+        Durability Policy: Volatile
+        History Policy: Keep Last
+      Color: 255; 210; 0
+      Line Style: Billboards
+      Line Width: 0.2
+      Value: true
+    - Class: rviz_default_plugins/PointCloud2
+      Name: SVIn2 global map
+      Enabled: true
+      Topic:
+        Value: /global_map
+        Depth: 2
+        Reliability Policy: Reliable
+        Durability Policy: Volatile
+        History Policy: Keep Last
+      Style: Points
+      Size (Pixels): 2
+      Color Transformer: RGB8
+      Decay Time: 0
+      Value: true
+    - Class: rviz_default_plugins/Path
+      Name: Pose-graph path
+      Enabled: true
+      Topic:
+        Value: /loop_closure_path
+        Depth: 5
+        Reliability Policy: Reliable
+        Durability Policy: Volatile
+        History Policy: Keep Last
+      Color: 0; 220; 255
+      Line Style: Lines
+      Line Width: 0.03
+      Value: true
+    - Class: rviz_default_plugins/Odometry
+      Name: SVIn+ odometry
+      Enabled: true
+      Topic:
+        Value: /okvis_odometry
+        Depth: 5
+        Reliability Policy: Reliable
+        Durability Policy: Volatile
+        History Policy: Keep Last
+      Keep: 1
+      Shape:
+        Value: Axes
+        Axes Length: 0.5
+        Axes Radius: 0.05
+      Covariance:
+        Value: false
+      Value: true
+    - Class: rviz_default_plugins/PointCloud2
+      Name: SVIn+ landmarks
+      Enabled: true
+      Topic:
+        Value: /okvis_points_matched
+        Depth: 5
+        Reliability Policy: Reliable
+        Durability Policy: Volatile
+        History Policy: Keep Last
+      Style: Points
+      Size (Pixels): 1
+      Color Transformer: AxisColor
+      Axis: Z
+      Decay Time: 0
+      Value: true
+    - Class: rviz_default_plugins/Image
+      Name: Left camera
+      Enabled: true
+      Topic:
+        Value: /a6/camera/left/image_raw/compressed
+        Depth: 5
+        Reliability Policy: Best Effort
+        Durability Policy: Volatile
+        History Policy: Keep Last
+      Value: true
+  Enabled: true
+  Global Options:
+    Background Color: 30; 30; 40
+    Fixed Frame: world
+    Frame Rate: 30
+  Name: root
+  Tools:
+    - Class: rviz_default_plugins/Interact
+    - Class: rviz_default_plugins/MoveCamera
+  Value: true
+  Views:
+    Current:
+      Class: rviz_default_plugins/Orbit
+      Distance: 20
+      Focal Point:
+        X: 0
+        Y: 0
+        Z: 0
+      Pitch: 0.8
+      Yaw: 0.8
+      Target Frame: sensor
+      Value: Orbit (rviz)
+Window Geometry:
+  Height: 1000
+  Width: 1600

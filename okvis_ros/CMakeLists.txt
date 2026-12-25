@@ -160,6 +160,7 @@ install(TARGETS uncompress_image DESTINATION lib/${PROJECT_NAME})
 
 
 #All the necessary files in relative path needs to be copied to the install directory
+install(PROGRAMS scripts/path_accumulator.py DESTINATION lib/${PROJECT_NAME})
 install(DIRECTORY launch DESTINATION share/${PROJECT_NAME}/)
 install(
         DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/../config
