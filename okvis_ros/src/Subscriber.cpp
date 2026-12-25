@@ -284,7 +284,7 @@ void Subscriber::sonar3dOdomCallback(const nav_msgs::msg::Odometry::SharedPtr ms
     for (int c = 0; c < 6; ++c)
       covariance(r, c) = msg->pose.covariance[r * 6 + c];
 
-  LOG(INFO) << std::setprecision(3) << std::fixed
+  VLOG(2) << std::setprecision(3) << std::fixed
            << "Received 3D Sonar Odometry - Position: [" << position.transpose() << "] m, "
            << "Orientation (quaternion): [" << orientation.coeffs().transpose() << "], "
            << "Covariance (position [m^2], orientation [rad^2]): ["

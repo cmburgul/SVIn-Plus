@@ -323,7 +323,7 @@ bool Estimator::addStates(okvis::MultiFramePtr multiFrame,
 
     // Apply depth scaling (fresh water → salt water conversion)
     mean_depth *= depthParameters_.depth_scaling;
-    LOG(INFO) << "depth_scaling: " << depthParameters_.depth_scaling << ", scaled mean_depth: " << mean_depth << " m";
+    VLOG(2) << "depth_scaling: " << depthParameters_.depth_scaling << ", scaled mean_depth: " << mean_depth << " m";
 
     // Depth sensor uncertainty from config file
     double sigma_depth = depthParameters_.sigma_depth;
@@ -331,7 +331,7 @@ bool Estimator::addStates(okvis::MultiFramePtr multiFrame,
       sigma_depth = 0.001;
       LOG(WARNING) << "sigma_depth is NaN, using default value: " << sigma_depth;
     }
-    LOG(INFO) << "sigma_depth from config file: " << sigma_depth;
+    VLOG(2) << "sigma_depth from config file: " << sigma_depth;
     
     double information_depth = 1.0 / (sigma_depth * sigma_depth);  
 
@@ -344,31 +344,31 @@ bool Estimator::addStates(okvis::MultiFramePtr multiFrame,
   }
 
   if (dvlMeasurements.size() != 0){
-    LOG(INFO) << "========== DVL Measurement Processing ==========";
-    LOG(INFO) << "[DVL Config] noise_multiplier: " << std::setprecision(6) << std::fixed << dvlParameters_.noise_multiplier;
-    LOG(INFO) << "[DVL Config] time_threshold: " << std::setprecision(6) << std::fixed << dvlParameters_.time_threshold << " s";
-    LOG(INFO) << "[DVL Config] T_SV translation: [" << std::setprecision(6) << std::fixed 
+    VLOG(2) << "========== DVL Measurement Processing ==========";
+    VLOG(2) << "[DVL Config] noise_multiplier: " << std::setprecision(6) << std::fixed << dvlParameters_.noise_multiplier;
+    VLOG(2) << "[DVL Config] time_threshold: " << std::setprecision(6) << std::fixed << dvlParameters_.time_threshold << " s";
+    VLOG(2) << "[DVL Config] T_SV translation: [" << std::setprecision(6) << std::fixed 
               << dvlParameters_.T_SV.r()(0) << ", "
               << dvlParameters_.T_SV.r()(1) << ", "
               << dvlParameters_.T_SV.r()(2) << "] m";
-    LOG(INFO) << "[DVL Config] T_SV rotation matrix C():\n" << std::setprecision(6) << std::fixed << dvlParameters_.T_SV.C();
+    VLOG(2) << "[DVL Config] T_SV rotation matrix C():\n" << std::setprecision(6) << std::fixed << dvlParameters_.T_SV.C();
     
     // Original covariance from topic
     Eigen::Vector3d topic_covariance = dvlMeasurements.begin()->measurement.covariance;
-    LOG(INFO) << "[DVL Topic] Original covariance: [" << std::setprecision(6) << std::fixed 
+    VLOG(2) << "[DVL Topic] Original covariance: [" << std::setprecision(6) << std::fixed 
               << topic_covariance(0) << ", " << topic_covariance(1) << ", " << topic_covariance(2) << "] (m/s)^2";
     
     // Scale covariance from topic by noise_multiplier^2
     double scaling_factor = dvlParameters_.noise_multiplier * dvlParameters_.noise_multiplier;
     Eigen::Vector3d scaled_covariance = topic_covariance * scaling_factor;
-    LOG(INFO) << "[DVL Scaling] Scaling factor (multiplier^2): " << std::setprecision(6) << std::fixed << scaling_factor;
-    LOG(INFO) << "[DVL Scaling] Scaled covariance: [" << std::setprecision(6) << std::fixed 
+    VLOG(2) << "[DVL Scaling] Scaling factor (multiplier^2): " << std::setprecision(6) << std::fixed << scaling_factor;
+    VLOG(2) << "[DVL Scaling] Scaled covariance: [" << std::setprecision(6) << std::fixed 
               << scaled_covariance(0) << ", " << scaled_covariance(1) << ", " << scaled_covariance(2) << "] (m/s)^2";
-    LOG(INFO) << "[DVL Scaling] Weight multiplier: " << std::setprecision(2) << std::fixed << (1.0 / scaling_factor) << "x";
+    VLOG(2) << "[DVL Scaling] Weight multiplier: " << std::setprecision(2) << std::fixed << (1.0 / scaling_factor) << "x";
 
     // Gyro reading at the DVL sample's own timestamp, for the lever-arm correction.
     Eigen::Vector3d gyroAtDvl = interpolateGyroAt(imuMeasurements, dvlMeasurements.begin()->timeStamp);
-    LOG(INFO) << "[DVL Config] Gyro @ DVL timestamp: [" << std::setprecision(6) << std::fixed
+    VLOG(2) << "[DVL Config] Gyro @ DVL timestamp: [" << std::setprecision(6) << std::fixed
               << gyroAtDvl(0) << ", " << gyroAtDvl(1) << ", " << gyroAtDvl(2) << "] rad/s";
 
     // If Z is not constrained, also zero the raw Z velocity fed into the residual
@@ -396,10 +396,10 @@ bool Estimator::addStates(okvis::MultiFramePtr multiFrame,
   // @cmb — 3D Sonar Odometry with bracket interpolation
   if (threeDsonarOdomMeasurements.size() >= 2) {
 
-    LOG(INFO) << "3D Sonar Odometry: stack of " << threeDsonarOdomMeasurements.size() << " measurements";
-    LOG(INFO) << "3D Sonar Odom sensor sigma_position: " << std::setprecision(6) << std::fixed
+    VLOG(2) << "3D Sonar Odometry: stack of " << threeDsonarOdomMeasurements.size() << " measurements";
+    VLOG(2) << "3D Sonar Odom sensor sigma_position: " << std::setprecision(6) << std::fixed
               << threeDsonarOdomParameters_.sigma_position << " m";
-    LOG(INFO) << "3D Sonar Odom sensor sigma_orientation: " << std::setprecision(6) << std::fixed
+    VLOG(2) << "3D Sonar Odom sensor sigma_orientation: " << std::setprecision(6) << std::fixed
               << threeDsonarOdomParameters_.sigma_orientation << " rad";
 
     if (statesMap_.size() > 1) {
@@ -420,7 +420,7 @@ bool Estimator::addStates(okvis::MultiFramePtr multiFrame,
       }
 
       if (idx_old < 0 || idx_new < 0) {
-        LOG(INFO) << "3D Sonar Odom: no valid [0]/[1] pair found in stack";
+        VLOG(2) << "3D Sonar Odom: no valid [0]/[1] pair found in stack";
       } else {
         okvis::Time t_old_sonar = threeDsonarOdomMeasurements[idx_old].timeStamp;
         okvis::Time t_new_sonar = threeDsonarOdomMeasurements[idx_new].timeStamp;
@@ -468,7 +468,7 @@ bool Estimator::addStates(okvis::MultiFramePtr multiFrame,
                   threeDsonarOdomMeasurements[i].measurement.position,
                   threeDsonarOdomMeasurements[i].measurement.orientation);
               interp_old_ok = true;
-              LOG(INFO) << std::fixed << std::setprecision(3)
+              VLOG(2) << std::fixed << std::setprecision(3)
                         << "T_L_old: using sonar[" << i << "]=" << threeDsonarOdomMeasurements[i].timeStamp.toSec()
                         << "s directly (dt=" << dt << "s <= 5ms threshold)";
               break;
@@ -490,7 +490,7 @@ bool Estimator::addStates(okvis::MultiFramePtr multiFrame,
                                         .slerp(alpha, threeDsonarOdomMeasurements[i + 1].measurement.orientation);
                 T_L_old = okvis::kinematics::Transformation(pos, ori);
                 interp_old_ok = true;
-                LOG(INFO) << std::fixed << std::setprecision(3)
+                VLOG(2) << std::fixed << std::setprecision(3)
                           << "Interp T_L_old: t_state=" << t_state_old.toSec()
                           << "s between sonar[" << i << "]=" << t_a.toSec()
                           << "s and sonar[" << i + 1 << "]=" << t_b.toSec()
@@ -511,7 +511,7 @@ bool Estimator::addStates(okvis::MultiFramePtr multiFrame,
                 threeDsonarOdomMeasurements[best_i].measurement.position,
                 threeDsonarOdomMeasurements[best_i].measurement.orientation);
             interp_old_ok = true;
-            LOG(INFO) << std::fixed << std::setprecision(3)
+            VLOG(2) << std::fixed << std::setprecision(3)
                       << "Interp T_L_old: fallback to nearest sonar[" << best_i
                       << "] (dt=" << min_dt << "s)";
           }
@@ -528,7 +528,7 @@ bool Estimator::addStates(okvis::MultiFramePtr multiFrame,
                   threeDsonarOdomMeasurements[i].measurement.position,
                   threeDsonarOdomMeasurements[i].measurement.orientation);
               interp_new_ok = true;
-              LOG(INFO) << std::fixed << std::setprecision(3)
+              VLOG(2) << std::fixed << std::setprecision(3)
                         << "T_L_new: using sonar[" << i << "]=" << threeDsonarOdomMeasurements[i].timeStamp.toSec()
                         << "s directly (dt=" << dt << "s <= 5ms threshold)";
               break;
@@ -550,7 +550,7 @@ bool Estimator::addStates(okvis::MultiFramePtr multiFrame,
                                         .slerp(alpha, threeDsonarOdomMeasurements[i + 1].measurement.orientation);
                 T_L_new = okvis::kinematics::Transformation(pos, ori);
                 interp_new_ok = true;
-                LOG(INFO) << std::fixed << std::setprecision(3)
+                VLOG(2) << std::fixed << std::setprecision(3)
                           << "Interp T_L_new: t_state=" << t_state_new.toSec()
                           << "s between sonar[" << i << "]=" << t_a.toSec()
                           << "s and sonar[" << i + 1 << "]=" << t_b.toSec()
@@ -570,7 +570,7 @@ bool Estimator::addStates(okvis::MultiFramePtr multiFrame,
                 threeDsonarOdomMeasurements[best_i].measurement.position,
                 threeDsonarOdomMeasurements[best_i].measurement.orientation);
             interp_new_ok = true;
-            LOG(INFO) << std::fixed << std::setprecision(3)
+            VLOG(2) << std::fixed << std::setprecision(3)
                       << "Interp T_L_new: fallback to nearest sonar[" << best_i
                       << "] (dt=" << min_dt << "s)";
           }
@@ -585,7 +585,7 @@ bool Estimator::addStates(okvis::MultiFramePtr multiFrame,
           }
 
           if (interp_old_ok && interp_new_ok && plausible) {
-            LOG(INFO) << "3D Sonar Odom connecting state " << closestStateId_old
+            VLOG(2) << "3D Sonar Odom connecting state " << closestStateId_old
                       << " (t=" << std::fixed << std::setprecision(3) << t_state_old.toSec() << "s"
                       << ", dt_old=" << minTimeDiff_old << "s)"
                       << " to state " << closestStateId_new

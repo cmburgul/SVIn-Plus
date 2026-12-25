@@ -378,14 +378,14 @@ bool ThreadedKFVio::addDVLMeasurement(const okvis::Time& stamp, const Eigen::Vec
   // }
 
   okvis::DVLMeasurement dvl_measurement;
-  LOG(INFO) << "DVL velocity is valid.";
+  VLOG(2) << "DVL velocity is valid.";
   dvl_measurement.timeStamp = stamp;
   dvl_measurement.measurement.velocity = vel;
   dvl_measurement.measurement.covariance = covariance;
   dvl_measurement.measurement.fom = 0.0;  // Initialize to default
   dvl_measurement.measurement.altitude = 0.0;  // Initialize to default
 
-  LOG(INFO) << std::fixed << std::setprecision(3) << "DVL measurement received at time: " << stamp.toSec() 
+  VLOG(2) << std::fixed << std::setprecision(3) << "DVL measurement received at time: " << stamp.toSec() 
              << " with vel: " << vel.transpose();
 
   // blocking mode is disabled when using ros2 bag play 
@@ -414,7 +414,7 @@ bool ThreadedKFVio::add3DSonarOdomMeasurement(const okvis::Time& stamp,
   sonar_odom_measurement.measurement.orientation = orientation;
   sonar_odom_measurement.measurement.covariance = covariance;
 
-  LOG(INFO) << std::fixed << std::setprecision(3) 
+  VLOG(2) << std::fixed << std::setprecision(3) 
             << "3D Sonar Odom measurement received at time: " << stamp.toSec() 
             << " with position: " << position.transpose() 
             << " and orientation (quaternion): [" << orientation.w() << ", " << orientation.x() << ", "
@@ -991,7 +991,7 @@ void ThreadedKFVio::matchingLoop() {
 
       if (!dvlMeasurements_.empty()){
       
-        LOG(INFO) << std::fixed << std::setprecision(3) 
+        VLOG(2) << std::fixed << std::setprecision(3) 
           << "=======DVL Retrieval START ======"
           << "\nLastFrameTimestamp: " << lastFrameTime.toSec() << " s"
           << "\nCurrentFrameTimestamp: " << currentFrameTime.toSec() << " s"
@@ -1003,7 +1003,7 @@ void ThreadedKFVio::matchingLoop() {
           
           // Case 1 : If measurement is old -> erase
           if (iter->timeStamp <=lastFrameTime){
-            LOG(INFO) << std::fixed << std::setprecision(3)
+            VLOG(2) << std::fixed << std::setprecision(3)
               << "Erasing old DVL @ " << iter->timeStamp.toSec() << " s";
             iter = dvlMeasurements_.erase(iter); // erase() returns the next iterator
             continue; // Check next measurement
@@ -1052,7 +1052,7 @@ void ThreadedKFVio::matchingLoop() {
 
       if (!threeDsonarMeasurements_.empty()){
 
-        LOG(INFO) << std::fixed << std::setprecision(3)
+        VLOG(2) << std::fixed << std::setprecision(3)
           << "======= 3DSonar Retrieval START ======"
           << "\nLastFrameTimestamp: "    << lastFrameTime.toSec()    << " s"
           << "\nCurrentFrameTimestamp: " << currentFrameTime.toSec() << " s"
@@ -1069,7 +1069,7 @@ void ThreadedKFVio::matchingLoop() {
 
           // Case 2: If measurement is in window -> build the full sonar stack
           if (iter->timeStamp > lastFrameTime && iter->timeStamp <= currentFrameTime) {
-            LOG(INFO) << std::fixed << std::setprecision(3)
+            VLOG(2) << std::fixed << std::setprecision(3)
                       << "Found valid 3DSonar @ " << iter->timeStamp.toSec() << " s";
 
             // Push all measurements from begin through iter into the stack
@@ -1083,7 +1083,7 @@ void ThreadedKFVio::matchingLoop() {
               threeDSonarData.push_back(*next_iter);
             }
 
-            LOG(INFO) << std::fixed << std::setprecision(3)
+            VLOG(2) << std::fixed << std::setprecision(3)
                       << "3DSonar stack: " << threeDSonarData.size() << " measurements"
                       << " [" << threeDSonarData.front().timeStamp.toSec()
                       << "s .. " << threeDSonarData.back().timeStamp.toSec() << "s]";
@@ -1101,7 +1101,7 @@ void ThreadedKFVio::matchingLoop() {
 
           // Case 3: If measurement is in future -> STOP
           if (iter->timeStamp > currentFrameTime) {
-            LOG(INFO) << std::fixed << std::setprecision(3)
+            VLOG(2) << std::fixed << std::setprecision(3)
                       << "3DSonar measurement @ " << iter->timeStamp.toSec()
                       << " is in future. Stop searching.";
             break;
@@ -1598,24 +1598,19 @@ void ThreadedKFVio::optimizationLoop() {
       marginalizationTimer.stop();
       afterOptimizationTimer.start();
 
-      // Print all frames in the sliding window 
-      // LOG(INFO) << "=== SLIDING WINDOW (" << estimator_.numFrames() << " frames) ===";
-      // for (size_t n=0; n < estimator_.numFrames(); ++n){
-
-      //   uint64_t frameId = estimator_.frameIdByAge(n);
-      //   okvis::Time frameTime = estimator_.multiFrame(frameId)->timestamp();
-        
-      //   bool isKeyframe = estimator_.isKeyframe(frameId);
-      //   okvis::SpeedAndBias sb;
-      //   LOG(INFO) << "Frame " << n << ": ID=" << frameId << ", Time=" << frameTime.toSec() << " s, Keyframe=" << isKeyframe;
-
-      //   estimator_.getSpeedAndBias(frameId, 0, sb);
-      //   LOG(INFO) << std::fixed << std::setprecision(3)
-      //     << "  [age=" << n << "] t=" << frameTime.toSec()
-      //     << (isKeyframe ? " [KF]" : " [IMU]")
-      //     << " vel=[" << sb(0) << ", " << sb(1) << ", " << sb(2) << "] m/s";
-
-      // } 
+      // Print all frames in the sliding window
+      if (VLOG_IS_ON(2)) {
+        VLOG(2) << "=== SLIDING WINDOW (" << estimator_.numFrames() << " frames) ===";
+        for (size_t n = 0; n < estimator_.numFrames(); ++n) {
+          const uint64_t frameId = estimator_.frameIdByAge(n);
+          okvis::SpeedAndBias sb;
+          estimator_.getSpeedAndBias(frameId, 0, sb);
+          VLOG(2) << std::fixed << std::setprecision(3) << "  [age=" << n << "] ID=" << frameId
+                  << " t=" << estimator_.multiFrame(frameId)->timestamp().toSec()
+                  << (estimator_.isKeyframe(frameId) ? " [KF]" : " [IMU]") << " vel=[" << sb.head<3>().transpose()
+                  << "] m/s";
+        }
+      }
 
       // now actually remove measurements
       deleteImuMeasurements(deleteImuMeasurementsUntil);

@@ -58,33 +58,33 @@ DvlError::DvlError(const Eigen::Vector3d& velocity_m,
   constrainZ_ = constrainZ;
 
   // --- Verification prints ---
-  // LOG(INFO) << "---------- DvlError Constructor ----------";
-  // LOG(INFO) << "[DvlError] Velocity measurement (DVL frame): ["
-  //           << std::fixed << std::setprecision(4)
-  //           << velocity_m_(0) << ", " << velocity_m_(1) << ", " << velocity_m_(2) << "] m/s";
-  // LOG(INFO) << "[DvlError] Gyro measurement (IMU frame, uncorrected): ["
-  //           << std::fixed << std::setprecision(4)
-  //           << gyroMeasurement_(0) << ", " << gyroMeasurement_(1) << ", " << gyroMeasurement_(2) << "] rad/s";
-  // LOG(INFO) << "[DvlError] T_SV lever arm r_SV: ["
-  //           << std::fixed << std::setprecision(4)
-  //           << T_SV_.r()(0) << ", " << T_SV_.r()(1) << ", " << T_SV_.r()(2) << "] m";
-  // LOG(INFO) << "[DvlError] constrainZ: " << (constrainZ_ ? "true (X/Y/Z)" : "false (X/Y only)");
-  // LOG(INFO) << "[DvlError] Input covariance diag (SCALED): ["
-  //           << std::setprecision(6) 
-  //           << covariance_.diagonal()(0) << ", "
-  //           << covariance_.diagonal()(1) << ", "
-  //           << covariance_.diagonal()(2) << "] (m/s)^2";
-  // LOG(INFO) << "[DvlError] Information matrix diag (1/cov): ["
-  //           << std::setprecision(2)
-  //           << information_.diagonal()(0) << ", "
-  //           << information_.diagonal()(1) << ", "
-  //           << information_.diagonal()(2) << "]";
-  // LOG(INFO) << "[DvlError] Square-root info diag: ["
-  //           << std::setprecision(2)
-  //           << _squareRootInformation.diagonal()(0) << ", "
-  //           << _squareRootInformation.diagonal()(1) << ", "
-  //           << _squareRootInformation.diagonal()(2) << "]";
-  // LOG(INFO) << "==========================================\n";
+  VLOG(2) << "---------- DvlError Constructor ----------";
+  VLOG(2) << "[DvlError] Velocity measurement (DVL frame): ["
+            << std::fixed << std::setprecision(4)
+            << velocity_m_(0) << ", " << velocity_m_(1) << ", " << velocity_m_(2) << "] m/s";
+  VLOG(2) << "[DvlError] Gyro measurement (IMU frame, uncorrected): ["
+            << std::fixed << std::setprecision(4)
+            << gyroMeasurement_(0) << ", " << gyroMeasurement_(1) << ", " << gyroMeasurement_(2) << "] rad/s";
+  VLOG(2) << "[DvlError] T_SV lever arm r_SV: ["
+            << std::fixed << std::setprecision(4)
+            << T_SV_.r()(0) << ", " << T_SV_.r()(1) << ", " << T_SV_.r()(2) << "] m";
+  VLOG(2) << "[DvlError] constrainZ: " << (constrainZ_ ? "true (X/Y/Z)" : "false (X/Y only)");
+  VLOG(2) << "[DvlError] Input covariance diag (SCALED): ["
+            << std::setprecision(6) 
+            << covariance_.diagonal()(0) << ", "
+            << covariance_.diagonal()(1) << ", "
+            << covariance_.diagonal()(2) << "] (m/s)^2";
+  VLOG(2) << "[DvlError] Information matrix diag (1/cov): ["
+            << std::setprecision(2)
+            << information_.diagonal()(0) << ", "
+            << information_.diagonal()(1) << ", "
+            << information_.diagonal()(2) << "]";
+  VLOG(2) << "[DvlError] Square-root info diag: ["
+            << std::setprecision(2)
+            << _squareRootInformation.diagonal()(0) << ", "
+            << _squareRootInformation.diagonal()(1) << ", "
+            << _squareRootInformation.diagonal()(2) << "]";
+  VLOG(2) << "==========================================\n";
 }
 
 void DvlError::setInformation(const Eigen::Vector3d& covariance_diag) {

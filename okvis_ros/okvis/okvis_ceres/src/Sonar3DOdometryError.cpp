@@ -60,31 +60,31 @@ Sonar3DOdometryError::Sonar3DOdometryError(
   setTransformation(T_SL);
 
   // --- Verification prints ---
-  LOG(INFO) << "Inside Sonar3DOdometryError";
-  LOG(INFO) << "[Sonar3DOdometryError] position_m (Sonar3DOdometry frame): ["
+  VLOG(2) << "Inside Sonar3DOdometryError";
+  VLOG(2) << "[Sonar3DOdometryError] position_m (Sonar3DOdometry frame): ["
             << std::fixed << std::setprecision(4)
             << position_m_(0) << ", " << position_m_(1) << ", " << position_m_(2) << "] m";
-  LOG(INFO) << "[Sonar3DOdometryError] orientation_m (Sonar3DOdometry frame): ["
+  VLOG(2) << "[Sonar3DOdometryError] orientation_m (Sonar3DOdometry frame): ["
             << orientation_m_.w() << ", " << orientation_m_.x() << ", " 
             << orientation_m_.y() << ", " << orientation_m_.z() << "]";
-  LOG(INFO) << "[Sonar3DOdometryError] covariance diag: ["
+  VLOG(2) << "[Sonar3DOdometryError] covariance diag: ["
             << covariance_.diagonal()(0) << ", "
             << covariance_.diagonal()(1) << ", "
             << covariance_.diagonal()(2) << "] (m/s)^2"
             << ", [" << covariance_.diagonal()(3) << ", "
             << covariance_.diagonal()(4) << ", "
             << covariance_.diagonal()(5) << "] (rad)^2";
-  LOG(INFO) << "[Sonar3DOdometryError] information diag: ["
+  VLOG(2) << "[Sonar3DOdometryError] information diag: ["
             << information_.diagonal()(0) << ", "
             << information_.diagonal()(1) << ", "
             << information_.diagonal()(2) << "]";
-  LOG(INFO) << "[Sonar3DOdometryError] sqrtInfo diag: ["
+  VLOG(2) << "[Sonar3DOdometryError] sqrtInfo diag: ["
             << _squareRootInformation.diagonal()(0) << ", "
             << _squareRootInformation.diagonal()(1) << ", "
             << _squareRootInformation.diagonal()(2) << "]";
-  LOG(INFO) << "[Sonar3DOdometryError] T_SL translation: ["
+  VLOG(2) << "[Sonar3DOdometryError] T_SL translation: ["
             << T_SL_.r()(0) << ", " << T_SL_.r()(1) << ", " << T_SL_.r()(2) << "] m";
-  LOG(INFO) << "[Sonar3DOdometryError] T_SL rotation C():\n" << T_SL_.C();  // --- Verification prints ---
+  VLOG(2) << "[Sonar3DOdometryError] T_SL rotation C():\n" << T_SL_.C();
 }
 
 // This evaluates the error term and additionally computes the Jacobians.
