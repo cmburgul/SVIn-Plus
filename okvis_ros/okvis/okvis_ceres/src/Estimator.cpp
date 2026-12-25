@@ -575,7 +575,16 @@ bool Estimator::addStates(okvis::MultiFramePtr multiFrame,
                       << "] (dt=" << min_dt << "s)";
           }
 
-          if (interp_old_ok && interp_new_ok) {
+          // Outlier gate: sonar odometry can jump by metres between two frames.
+          const double maxSpeed = threeDsonarOdomParameters_.max_speed;
+          const double impliedSpeed = (T_L_old.inverse() * T_L_new).r().norm() / std::abs(state_span);
+          const bool plausible = maxSpeed <= 0.0 || impliedSpeed <= maxSpeed;  // false for NaN
+          if (!plausible) {
+            LOG_EVERY_N(WARNING, 100) << "3D Sonar Odom rejected: implied speed " << impliedSpeed << " m/s exceeds "
+                                      << maxSpeed << " m/s (" << google::COUNTER << " rejected so far)";
+          }
+
+          if (interp_old_ok && interp_new_ok && plausible) {
             LOG(INFO) << "3D Sonar Odom connecting state " << closestStateId_old
                       << " (t=" << std::fixed << std::setprecision(3) << t_state_old.toSec() << "s"
                       << ", dt_old=" << minTimeDiff_old << "s)"

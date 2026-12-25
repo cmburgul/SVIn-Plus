@@ -472,6 +472,12 @@ void VioParametersReader::readConfigFile(const std::string& filename) {
       vioParameters_.threeDsonarOdom.sigma_orientation = 0.001;  // Default value
       LOG(WARNING) << "3D Sonar sigma_orientation not found in config, using default: 0.001 rad";
     }
+    // Read max_speed (outlier gate on the relative translation)
+    cv::FileNode max_speed_node = file["3dS_params"]["max_speed"];
+    if (!max_speed_node.empty()) {
+      vioParameters_.threeDsonarOdom.max_speed = static_cast<double>(max_speed_node);
+    }
+    LOG(INFO) << "3D Sonar max_speed: " << vioParameters_.threeDsonarOdom.max_speed << " m/s";
 
   }
 

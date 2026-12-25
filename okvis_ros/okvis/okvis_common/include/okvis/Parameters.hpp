@@ -232,6 +232,7 @@ struct ThreeDSonarOdomParameters{
   okvis::kinematics::Transformation T_SL;  ///< Transformation from IMU frame (IMU frame S) to 3D Sonar (3D Sonar frame 3D).
   double sigma_position; ///< Standard deviation of position measurement [m].
   double sigma_orientation; ///< Standard deviation of orientation measurement [rad].
+  double max_speed = 2.0; ///< Drop relative poses that imply a higher speed than this [m/s]. <= 0 disables the gate.
 };
 
 /*!
