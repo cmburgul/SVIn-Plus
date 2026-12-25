@@ -498,7 +498,8 @@ bool Keyframe::findConnection(Keyframe* old_kf) {
 
     relative_yaw = Utils::normalizeAngle(Utils::R2ypr(origin_svin_R).x() - Utils::R2ypr(PnP_R_old).x());
 
-    if (abs(relative_yaw) < 25.0 && relative_t.norm() < 15.0) {
+    if (std::abs(relative_yaw) < params_.loop_closure_params_.max_yaw_diff &&
+        relative_t.norm() < params_.loop_closure_params_.max_position_diff) {
       if (params_.debug_mode_) {
         cv::Mat loop_image =
             UtilsOpenCV::DrawCornersMatches(image, matched_2d_cur, old_kf->image, matched_2d_old, true);

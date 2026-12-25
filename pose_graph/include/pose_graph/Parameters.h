@@ -11,6 +11,8 @@ struct LoopClosureParams {
   double pnp_reprojection_thresh;
   double pnp_ransac_iterations;
   int min_correspondences;
+  double max_yaw_diff = 25.0;       // [deg] gate on the relative yaw between query and loop candidate
+  double max_position_diff = 15.0;  // [m] gate on the relative translation between query and loop candidate
 };
 
 struct HealthParams {

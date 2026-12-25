@@ -68,6 +68,19 @@ void Parameters::loadParameters(const std::string& config_file) {
           static_cast<int>(fsSettings["loop_closure_params"]["pnp_ransac_iterations"]);
       LOG(INFO) << "PnP ransac iterations: " << loop_closure_params_.pnp_ransac_iterations;
     }
+
+    if (fsSettings["loop_closure_params"]["max_yaw_diff"].isReal() ||
+        fsSettings["loop_closure_params"]["max_yaw_diff"].isInt()) {
+      loop_closure_params_.max_yaw_diff = static_cast<double>(fsSettings["loop_closure_params"]["max_yaw_diff"]);
+    }
+    LOG(INFO) << "Loop closure max yaw difference [deg]: " << loop_closure_params_.max_yaw_diff;
+
+    if (fsSettings["loop_closure_params"]["max_position_diff"].isReal() ||
+        fsSettings["loop_closure_params"]["max_position_diff"].isInt()) {
+      loop_closure_params_.max_position_diff =
+          static_cast<double>(fsSettings["loop_closure_params"]["max_position_diff"]);
+    }
+    LOG(INFO) << "Loop closure max position difference [m]: " << loop_closure_params_.max_position_diff;
   }
 
   // Determine source directory of this file
