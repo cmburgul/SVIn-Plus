@@ -478,7 +478,7 @@ void VioParametersReader::readConfigFile(const std::string& filename) {
       vioParameters_.threeDsonarOdom.max_speed = static_cast<double>(max_speed_node);
     }
     LOG(INFO) << "3D Sonar max_speed: " << vioParameters_.threeDsonarOdom.max_speed << " m/s";
-    // Optional, stays false when missing
+    // Optional, stays true (only the new pose is corrected) when missing
     parseBoolean(file["3dS_params"]["zero_old_pose_jacobian"], vioParameters_.threeDsonarOdom.zero_old_pose_jacobian);
     LOG(INFO) << "3D Sonar zero_old_pose_jacobian: " << vioParameters_.threeDsonarOdom.zero_old_pose_jacobian;
 

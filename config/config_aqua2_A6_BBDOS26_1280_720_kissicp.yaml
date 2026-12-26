@@ -178,7 +178,7 @@ is3DSonarOdomUsed: true
     sigma_position: 0.1 # 3D Sonar relative pose measurement noise standard deviation [m]
     sigma_orientation: 0.01 # 3D Sonar relative orientation noise standard deviation [rad]. No effect while the orientation residual is disabled.
     max_speed: 2.0 # Drop sonar relative poses implying more than this speed [m/s]. <= 0 disables the gate.
-    zero_old_pose_jacobian: false # If true, sonar residuals only correct the new pose, not the old one.
+    zero_old_pose_jacobian: true # If true, sonar residuals only correct the new pose t_k. If false, they correct t_k and t_{k-1}.
 
 isRelocalization: true
 histogramMethod: "CLAHE" # NONE, HISTOGRAM, CLAHE
