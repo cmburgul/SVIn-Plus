@@ -171,6 +171,34 @@ TEST(okvisTestSuite, Sonar3DOdometryErrorJacobiansRealistic) {
              random.pose(2.0, 3.0));
 }
 
+// With zero_old_pose_jacobian only the old pose's Jacobians may change.
+TEST(okvisTestSuite, Sonar3DOdometryErrorZeroOldPoseJacobian) {
+  Random random(3);
+  for (int i = 0; i < kNumRandomTrials; ++i) {
+    SCOPED_TRACE(i);
+    const Transformation T_L_old = random.pose(2.0, 3.0), T_L_new = random.pose(2.0, 3.0), T_SL = random.pose(0.5, 1.5);
+    const Eigen::Matrix<double, 6, 1> covariance = Eigen::Matrix<double, 6, 1>::Constant(0.01);
+    const Vector7d x[2] = {toParameters(random.pose(10.0, 3.0)), toParameters(random.pose(10.0, 3.0))};
+    const double* parameters[2] = {x[0].data(), x[1].data()};
+
+    Eigen::Matrix<double, 6, 1> residual[2];
+    RowMat<6, 7> J[2][2];
+    RowMat<6, 6> Jmin[2][2];
+    for (int zeroOld = 0; zeroOld < 2; ++zeroOld) {
+      const Sonar3DOdometryError error(T_L_old, T_L_new, covariance, T_SL, zeroOld == 1);
+      double* jacobians[2] = {J[zeroOld][0].data(), J[zeroOld][1].data()};
+      double* jacobiansMinimal[2] = {Jmin[zeroOld][0].data(), Jmin[zeroOld][1].data()};
+      ASSERT_TRUE(error.EvaluateWithMinimalJacobians(parameters, residual[zeroOld].data(), jacobians, jacobiansMinimal));
+    }
+    EXPECT_GT(Jmin[0][0].norm(), 1.0);
+    EXPECT_EQ(0.0, Jmin[1][0].norm());
+    EXPECT_EQ(0.0, J[1][0].norm());
+    EXPECT_TRUE(residual[0] == residual[1]);
+    EXPECT_TRUE(Jmin[0][1] == Jmin[1][1]);
+    EXPECT_TRUE(J[0][1] == J[1][1]);
+  }
+}
+
 TEST(okvisTestSuite, DvlErrorJacobians) {
   Random random(42);
   for (int i = 0; i < kNumRandomTrials; ++i) {

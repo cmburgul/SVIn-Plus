@@ -49,7 +49,9 @@ Sonar3DOdometryError::Sonar3DOdometryError(
     const okvis::kinematics::Transformation& T_L_old,
     const okvis::kinematics::Transformation& T_L_new,
     const Eigen::Matrix<double, 6, 1>& covariance_diag,
-    const okvis::kinematics::Transformation& T_SL){ 
+    const okvis::kinematics::Transformation& T_SL,
+    bool zero_old_pose_jacobian)
+    : zero_old_pose_jacobian_(zero_old_pose_jacobian) {
 
   // Compute relative transformation: motion from old to new in 3D Sonar frame 
   // T_Lk-1_Lk
@@ -163,9 +165,13 @@ bool Sonar3DOdometryError::EvaluateWithMinimalJacobians(double const* const* par
     // Jacobian w.r.t. T_WS_0 (old/reference state)
     Eigen::Matrix<double, 6, 6> J0_minimal;
     J0_minimal.setZero();
-    J0_minimal.topLeftCorner<3, 3>() = -sqrtInfoPos * C_A;
-    J0_minimal.topRightCorner<3, 3>() =
-        sqrtInfoPos * C_A * okvis::kinematics::crossMx(t_WS_1 - t_WS_0 + leverArm_W);
+    // With zero_old_pose_jacobian_ the old pose is treated as known: the residual
+    // still depends on it, but neither the solver nor the marginalisation sees that.
+    if (!zero_old_pose_jacobian_) {
+      J0_minimal.topLeftCorner<3, 3>() = -sqrtInfoPos * C_A;
+      J0_minimal.topRightCorner<3, 3>() =
+          sqrtInfoPos * C_A * okvis::kinematics::crossMx(t_WS_1 - t_WS_0 + leverArm_W);
+    }
 
     if (jacobiansMinimal != NULL && jacobiansMinimal[0] != NULL) {
       Eigen::Map<Eigen::Matrix<double, 6, 6, Eigen::RowMajor>> J0min(jacobiansMinimal[0]);

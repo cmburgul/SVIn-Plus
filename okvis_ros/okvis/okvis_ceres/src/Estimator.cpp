@@ -604,7 +604,8 @@ bool Estimator::addStates(okvis::MultiFramePtr multiFrame,
 
             std::shared_ptr<ceres::Sonar3DOdometryError> threeDsonarOdomError(
                 new ceres::Sonar3DOdometryError(
-                    T_L_old, T_L_new, covariance_diag, threeDsonarOdomParameters_.T_SL));
+                    T_L_old, T_L_new, covariance_diag, threeDsonarOdomParameters_.T_SL,
+                    threeDsonarOdomParameters_.zero_old_pose_jacobian));
 
             // Add mapPtr->addResidualBlock here
             mapPtr_->addResidualBlock(

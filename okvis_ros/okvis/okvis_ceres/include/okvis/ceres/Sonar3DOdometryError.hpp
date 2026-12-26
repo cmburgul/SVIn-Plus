@@ -81,10 +81,13 @@ class Sonar3DOdometryError : public ::ceres::SizedCostFunction<6 /* residuals: 3
   /// @param[in] T_L_new  Absolute sonar pose at current time (lidar frame)
   /// @param[in] covariance_diag  6x1 diagonal [pos_x², pos_y², pos_z², ori_x², ori_y², ori_z²]
   /// @param[in] T_SL  Transformation from lidar to IMU sensor frame
+  /// @param[in] zero_old_pose_jacobian  If true, report zero Jacobians for the old pose T_WS_0, so that this residual
+  ///            only corrects the new pose T_WS_1. The residual itself is unchanged.
   Sonar3DOdometryError(const okvis::kinematics::Transformation& T_L_old,
                       const okvis::kinematics::Transformation& T_L_new,
                       const Eigen::Matrix<double, 6, 1>& covariance_diag,
-                      const okvis::kinematics::Transformation& T_SL);
+                      const okvis::kinematics::Transformation& T_SL,
+                      bool zero_old_pose_jacobian = false);
 
   /// \brief Trivial destructor.
   virtual ~Sonar3DOdometryError() {}
@@ -172,6 +175,7 @@ class Sonar3DOdometryError : public ::ceres::SizedCostFunction<6 /* residuals: 3
   Eigen::Vector3d position_m_;  ///< The position measurement.
   Eigen::Quaterniond orientation_m_;  ///< The orientation measurement.
   okvis::kinematics::Transformation T_SL_;  ///< Transformation from Sonar3DOdometry to imu sensor frame.
+  bool zero_old_pose_jacobian_ = false;  ///< Report zero Jacobians for the old pose.
 
   // weighting related
   information_t information_;            ///< The 6x6 information matrix.

@@ -233,6 +233,7 @@ struct ThreeDSonarOdomParameters{
   double sigma_position; ///< Standard deviation of position measurement [m].
   double sigma_orientation; ///< Standard deviation of orientation measurement [rad].
   double max_speed = 2.0; ///< Drop relative poses that imply a higher speed than this [m/s]. <= 0 disables the gate.
+  bool zero_old_pose_jacobian = false; ///< If true, sonar residuals only correct the new pose, not the old one.
 };
 
 /*!
